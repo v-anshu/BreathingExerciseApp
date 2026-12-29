@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Labor Prep & Pelvic Floor Breathing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0f172a;
+      --bg-card: #1e293b;
+      --bg-elevated: #283548;
+      --teal: #5eead4;
+      --teal-dim: rgba(94, 234, 212, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Smooth breathing pacer orb */
+    .pacer-orb {
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+                  background-color 0.6s ease,
+                  box-shadow 0.6s ease;
+      will-change: transform;
+    }
+
+    .pacer-ring {
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.6s ease,
+                  opacity 0.6s ease;
+    }
+
+    /* Subtle pulse for active card */
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(94, 234, 212, 0); }
+    }
+
+    .active-card-glow {
+      animation: gentlePulse 3s infinite ease-in-out;
+    }
+
+    /* Custom scrollbar for dark calm theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    /* Touch-friendly range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #334155;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #5eead4;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-500/30 selection:text-teal-200 pb-20">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f172a]/90 border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center shrink-0">
+          <!-- Calm Lotus / Breath SVG Icon -->
+          <svg class="w-5 h-5 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21c-4.5-2.5-8-6.5-8-11 2.5 0 4.5 1 6 3 0-3 1-6 2-8 1 2 2 5 2 8 1.5-2 3.5-3 6-3 0 4.5-3.5 8.5-8 11z"/>
+            <path d="M12 21v-7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-100 leading-tight">Labor Prep & Breath</h1>
+          <p class="text-[11px] text-teal-300/80 leading-tight">Hypertonic-Safe Down-Training</p>
+        </div>
+      </div>
+
+      <!-- Utility Controls: Audio, Test Chime, Wake Lock -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="testChimeBtn" title="Test gentle chime" class="px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 text-xs font-medium transition active:scale-95">
+          Test
+        </button>
+        <button id="audioToggleBtn" aria-label="Toggle Audio Chimes" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-teal-300 transition active:scale-95" title="Mute / Unmute Chimes">
+          <svg id="audioOnIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="audioOffIcon" class="w-5 h-5 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="wakeLockBtn" aria-label="Keep Screen On" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 text-xs font-medium transition active:scale-95" title="Keep Screen On">
+          <svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span class="hidden sm:inline" id="wakeLockLabel">Screen</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Tab Switcher -->
+    <div class="max-w-3xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <button id="tabProgram" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-teal-500/20 text-teal-200 border border-teal-400/30 shadow-sm">
+          Daily Program (3x/day)
+        </button>
+        <button id="tabPacer" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+          Labor Breathing Pacer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== VIEW 1: DAILY PROGRAM ==================== -->
+    <section id="viewProgram" class="space-y-5">
+
+      <!-- Daily Summary & Guided Session Launcher -->
+      <div class="rounded-3xl bg-gradient-to-br from-slate-800/90 to-slate-900 border border-slate-700/60 p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-teal-500/15 text-teal-300 border border-teal-400/20" id="todayDateBadge">Today</span>
+              <span class="text-xs text-slate-400" id="dailyProgressText">0 / 21 checks complete</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-100">Guided Labor-Prep Flow</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md">
+              Prioritizes full pelvic floor softening &amp; 360° rib expansion. Double-chime signals each exercise change.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0 w-full sm:w-auto">
+            <button id="startGuidedBtn" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm shadow-lg shadow-teal-500/20 transition active:scale-95 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Start Guided Session
+            </button>
+            <div class="flex items-center justify-between sm:justify-end gap-2">
+              <button id="openFreqSettingsBtn" class="text-xs text-slate-300 hover:text-teal-300 underline underline-offset-4 py-1">
+                Adjust Timers / Frequency
+              </button>
+              <span class="text-slate-600">•</span>
+              <button id="resetTodayBtn" class="text-xs text-slate-400 hover:text-amber-300 py-1">
+                Reset Today
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-4 w-full h-2 rounded-full bg-slate-950/70 overflow-hidden">
+          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Active Guided Session Player (Hidden until started) -->
+      <div id="guidedPlayer" class="hidden rounded-3xl bg-slate-800/95 border border-teal-400/40 p-5 sm:p-6 shadow-2xl space-y-5 active-card-glow">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-teal-300" id="gpStepBadge">Exercise 1 of 7</span>
+            <h3 class="text-xl font-bold text-slate-100 mt-0.5" id="gpTitle">Slow Kegels</h3>
+          </div>
+          <button id="gpCloseBtn" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700">
+            Exit Flow
+          </button>
+        </div>
+
+        <!-- Illustration + Live Phase Ring -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div id="gpIllustration" class="w-full h-44 rounded-2xl bg-slate-900/80 border border-slate-700/60 flex items-center justify-center p-3 overflow-hidden">
+            <!-- Inline SVG injected by JS -->
+          </div>
+          <div class="flex flex-col items-center justify-center py-2 space-y-3">
+            <div id="gpPhaseCircle" class="w-36 h-36 rounded-full border-4 border-teal-400/60 bg-teal-500/10 flex flex-col items-center justify-center transition-all duration-500">
+              <span id="gpPhaseLabel" class="text-xs uppercase tracking-widest font-semibold text-teal-300">Ready</span>
+              <span id="gpCountdown" class="text-4xl font-bold tabular-nums text-slate-100 mt-1">5</span>
+              <span id="gpRepLabel" class="text-[11px] text-slate-400 mt-1">Rep 1 / 6</span>
+            </div>
+            <p id="gpSubStatus" class="text-xs text-slate-400 text-center">Breathe steadily. Jaw &amp; glutes soft.</p>
+          </div>
+        </div>
+
+        <!-- Cue Card -->
+        <div class="rounded-2xl bg-slate-900/75 border border-slate-700/60 p-3.5 text-sm text-slate-200 leading-relaxed" id="gpCue">
+          Cue text goes here...
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="gpPrevBtn" class="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-700/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition active:scale-95">
+            ← Prev
+          </button>
+          <button id="gpPauseBtn" class="py-3 px-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition active:scale-95">
+            Pause
+          </button>
+          <button id="gpNextBtn" class="py-3 px-3 rounded-2xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Session Legend -->
+      <div class="flex items-center justify-between px-1 text-xs text-slate-400">
+        <span>Tap any dot to check off Morning · Midday · Evening</span>
+        <span class="text-teal-300/90 font-medium" id="freqBadge">Goal: 3x / day</span>
+      </div>
+
+      <!-- Exercise Cards List -->
+      <div id="exerciseList" class="space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LABOR BREATHING PACER ==================== -->
+    <section id="viewPacer" class="hidden space-y-5">
+
+      <!-- Mode Selector Pills -->
+      <div class="grid grid-cols-2 gap-2" id="pacerModeGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Breathing Orb Card -->
+      <div class="rounded-3xl bg-gradient-to-b from-slate-800/80 to-slate-900 border border-slate-700/60 p-6 sm:p-8 flex flex-col items-center justify-center shadow-2xl space-y-6">
+        <div class="text-center space-y-1">
+          <h2 id="pacerTitle" class="text-xl font-semibold text-slate-100">Slow Belly Breathing</h2>
+          <p id="pacerDesc" class="text-xs sm:text-sm text-slate-400 max-w-md">
+            Down-training for early labor &amp; resting between contractions. Unclench your jaw.
+          </p>
+        </div>
+
+        <!-- Animated Concentric Orb -->
+        <div class="relative w-64 h-64 flex items-center justify-center my-2">
+          <div id="pacerRingOuter" class="pacer-ring absolute inset-0 rounded-full border-2 border-teal-400/20 scale-75"></div>
+          <div id="pacerRingMid" class="pacer-ring absolute inset-4 rounded-full border border-teal-300/25 scale-75"></div>
+          <div id="pacerOrb" class="pacer-orb w-40 h-40 rounded-full bg-teal-500/20 border-2 border-teal-300/70 shadow-lg shadow-teal-500/20 flex flex-col items-center justify-center text-center p-4 scale-75">
+            <span id="pacerPhaseText" class="text-sm uppercase tracking-widest font-semibold text-teal-200">Ready</span>
+            <span id="pacerTimerText" class="text-4xl font-bold tabular-nums text-white mt-1">4</span>
+          </div>
+        </div>
+
+        <!-- Quick Cue Banner -->
+        <div id="pacerCueText" class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-slate-700/60 text-xs sm:text-sm text-teal-200/90 text-center">
+          Inhale gently through your nose, letting belly &amp; ribs soften outward.
+        </div>
+
+        <!-- Exhale Customization Slider (shown for adaptable modes) -->
+        <div id="pacerCustomControls" class="w-full max-w-xs space-y-2 pt-1">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span id="pacerSliderLabel">Exhale Duration</span>
+            <span class="font-semibold text-teal-300 tabular-nums"><span id="pacerExhaleVal">6</span>s</span>
+          </div>
+          <input type="range" id="pacerExhaleSlider" min="4" max="10" step="1" value="6" class="w-full" />
+        </div>
+
+        <!-- Start / Stop & Cycle Counter -->
+        <div class="flex items-center gap-3 w-full max-w-xs pt-2">
+          <button id="pacerStartBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm shadow-lg shadow-teal-500/20 transition active:scale-95">
+            Start Breathing
+          </button>
+          <div class="px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-center min-w-[76px]">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Cycles</div>
+            <div id="pacerCycleCount" class="text-base font-bold tabular-nums text-slate-100">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hypertonic Pelvic Floor Tip Card -->
+      <div class="rounded-2xl bg-amber-500/10 border border-amber-400/25 p-4 flex items-start gap-3">
+        <svg class="w-5 h-5 text-amber-300 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+          <strong class="text-amber-300">Hypertonic Reminder:</strong> If you feel tension creeping into your pelvic floor or jaw, pause and take 3 slow belly breaths with a long, sighing exhale to melt everything downward.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal for Adjusting Daily Frequency & Default Timers -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 sm:p-6 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-100">Customize Program</h3>
+        <button id="closeSettingsBtn" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- Daily Frequency -->
+      <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/60 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-medium text-slate-100">Daily Frequency</div>
+          <div class="text-xs text-slate-400">Sessions per day (default 3x)</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="freqMinusBtn" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg active:scale-95">−</button>
+          <span id="modalFreqVal" class="w-6 text-center font-bold text-teal-300 tabular-nums">3</span>
+          <button id="freqPlusBtn" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg active:scale-95">+</button>
+        </div>
+      </div>
+
+      <!-- Transition / Reset Gap -->
+      <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/60 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-medium text-slate-100">Reset Gap Between Exercises</div>
+          <div class="text-xs text-slate-400">Time to change position (default 5s)</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="resetMinusBtn" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg active:scale-95">−</button>
+          <span id="modalResetVal" class="w-8 text-center font-bold text-teal-300 tabular-nums">5s</span>
+          <button id="resetPlusBtn" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg active:scale-95">+</button>
+        </div>
+      </div>
+
+      <!-- Quick Note -->
+      <p class="text-xs text-slate-400 leading-relaxed">
+        You can also tap <strong class="text-slate-200">− / +</strong> directly on any exercise card to tweak its reps or hold/relax seconds. All changes save automatically on this device.
+      </p>
+
+      <div class="flex gap-2">
+        <button id="restoreDefaultsBtn" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700">
+          Restore Defaults
+        </button>
+        <button id="saveSettingsBtn" class="flex-1 py-3 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 border border-teal-400/30 text-teal-100 text-xs font-medium shadow-xl opacity-0 transition-opacity duration-300">
+    Saved
+  </div>
+
+  <script>
+    /* =========================================================================
+       INLINE MINIMALIST SVG ILLUSTRATIONS (100% Offline, Calm Palette)
+       ========================================================================= */
+    const ILLUSTRATIONS = {
+      slowKegels: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <circle cx="120" cy="65" r="46" stroke="#5eead4" stroke-opacity="0.2" stroke-width="2"/>
+          <circle cx="120" cy="65" r="30" stroke="#5eead4" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M88 68c0-18 16-30 32-30s32 12 32 30c0 16-14 26-32 26s-32-10-32-26z" fill="#5eead4" fill-opacity="0.12" stroke="#5eead4" stroke-width="2"/>
+          <path d="M104 64c4-6 10-9 16-9s12 3 16 9" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M120 44v-10M115 39l5-5 5 5" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M100 84c6 6 13 8 20 8s14-2 20-8" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="120" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Gentle lift (30%) → Melt fully open</text>
+        </svg>`,
+      quickKegels: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <path d="M25 78 Q45 78 55 50 Q65 28 75 78 Q95 78 110 78 Q120 50 130 78 Q155 78 175 78 Q185 50 195 78 L215 78" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="65" cy="40" r="4" fill="#fbbf24"/>
+          <circle cx="120" cy="56" r="4" fill="#fbbf24"/>
+          <circle cx="185" cy="56" r="4" fill="#fbbf24"/>
+          <line x1="25" y1="88" x2="215" y2="88" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="120" y="114" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Quick gentle pulse • Full pause between reps</text>
+        </svg>`,
+      clams: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <!-- Floor & Wall -->
+          <line x1="20" y1="98" x2="205" y2="98" stroke="#334155" stroke-width="2"/>
+          <line x1="205" y1="22" x2="205" y2="98" stroke="#334155" stroke-width="2"/>
+          <!-- Towel under head -->
+          <rect x="34" y="84" width="22" height="12" rx="6" fill="#475569"/>
+          <!-- Head -->
+          <circle cx="48" cy="72" r="11" stroke="#5eead4" stroke-width="2" fill="#5eead4" fill-opacity="0.1"/>
+          <!-- Torso -->
+          <path d="M59 75 L118 82" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+          <!-- Bottom Leg (bent) -->
+          <path d="M118 82 L152 92 L198 86" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Top Leg (Clam opening) -->
+          <path d="M118 80 L150 56 L198 78" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Arc showing gentle lift -->
+          <path d="M158 84 A 28 28 0 0 0 156 62" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="112" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Side-lying • Feet flat on wall • Hip flexors soft</text>
+        </svg>`,
+      bridgeMarch: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <!-- Floor -->
+          <line x1="25" y1="98" x2="215" y2="98" stroke="#334155" stroke-width="2"/>
+          <!-- Head -->
+          <circle cx="48" cy="84" r="10" stroke="#5eead4" stroke-width="2" fill="#5eead4" fill-opacity="0.1"/>
+          <!-- Torso bridged up -->
+          <path d="M58 88 L124 62" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+          <!-- Planted leg -->
+          <path d="M124 62 L168 62 L182 96" stroke="#5eead4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Lifted marching leg -->
+          <path d="M124 62 L144 36 L174 44" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="120" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Bridge with march • Slight posterior pelvic tilt</text>
+        </svg>`,
+      midBackRotation: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <!-- Floor -->
+          <line x1="25" y1="98" x2="215" y2="98" stroke="#334155" stroke-width="2"/>
+          <!-- Lower stacked hips & knees -->
+          <path d="M135 86 L178 86 L195 94" stroke="#64748b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Block between knees -->
+          <rect x="166" y="72" width="14" height="12" rx="3" fill="#5eead4" fill-opacity="0.35" stroke="#5eead4" stroke-width="1.5"/>
+          <!-- Head -->
+          <circle cx="72" cy="82" r="10" stroke="#5eead4" stroke-width="2" fill="#5eead4" fill-opacity="0.1"/>
+          <!-- Torso -->
+          <path d="M82 82 L135 84" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+          <!-- Rotating top arm open -->
+          <path d="M92 78 C96 52 120 34 152 38" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M146 32 L154 38 L146 44" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="120" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Open gently on exhale • Don't arch low back</text>
+        </svg>`,
+      handsAndKnees: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <!-- Floor -->
+          <line x1="25" y1="98" x2="215" y2="98" stroke="#334155" stroke-width="2"/>
+          <!-- Head -->
+          <circle cx="62" cy="54" r="9.5" stroke="#5eead4" stroke-width="2" fill="#5eead4" fill-opacity="0.1"/>
+          <!-- Arms -->
+          <path d="M78 58 L78 96" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Rounded spine -->
+          <path d="M78 58 Q120 32 162 60" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <!-- Thighs & Shins -->
+          <path d="M162 60 L162 96 L190 96" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Rib expansion breath cue -->
+          <path d="M110 26 Q120 18 130 26" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M104 34 Q120 24 136 34" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>
+          <text x="120" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Start @ tail end • Breathe into back &amp; ribs</text>
+        </svg>`,
+      seatedPelvicTilt: `
+        <svg viewBox="0 0 240 130" class="w-full h-full" fill="none">
+          <!-- Birth Ball -->
+          <circle cx="120" cy="80" r="24" fill="#5eead4" fill-opacity="0.12" stroke="#5eead4" stroke-width="2"/>
+          <!-- Head -->
+          <circle cx="120" cy="24" r="9" stroke="#5eead4" stroke-width="2" fill="#5eead4" fill-opacity="0.1"/>
+          <!-- Tall spine with gentle rock -->
+          <path d="M120 33 C124 44 126 52 120 60" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Legs -->
+          <path d="M116 60 L92 78 L90 104" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M124 60 L148 78 L150 104" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Tilt arrows -->
+          <path d="M98 52 L88 52 M92 48 L88 52 L92 56" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M142 52 L152 52 M148 48 L152 52 L148 56" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="120" y="120" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">Rock gently forward (inhale) &amp; tuck under (exhale)</text>
+        </svg>`
+    };
+
+    /* =========================================================================
+       DEFAULT EXERCISES & STATE
+       ========================================================================= */
+    const DEFAULT_EXERCISES = [
+      {
+        id: 'slowKegels',
+        title: 'Slow Kegels (Gentle Contrast Release)',
+        badge: 'Hypertonic-Safe',
+        badgeColor: 'amber',
+        defaultReps: 6,
+        repsLabel: '6–7x range',
+        phase1Label: 'Gentle Lift (30%)',
+        phase1Sec: 5,
+        phase2Label: 'Melt & Release Fully',
+        phase2Sec: 8,
+        cue: 'Breathe steadily. Keep lift gentle (~30%), melt completely on release. Note: Hypertonic-safe contrast release to teach letting go.',
+        svg: 'slowKegels'
+      },
+      {
+        id: 'quickKegels',
+        title: 'Quick Kegels',
+        badge: '1s / 3s',
+        badgeColor: 'teal',
+        defaultReps: 10,
+        repsLabel: '10x',
+        phase1Label: 'Quick Gentle Pulse',
+        phase1Sec: 1,
+        phase2Label: 'Fully Let Go',
+        phase2Sec: 3,
+        cue: "Quick gentle pulse, then fully let go. Don't hold your breath. Keep jaw & thighs relaxed.",
+        svg: 'quickKegels'
+      },
+      {
+        id: 'clams',
+        title: 'Clams (Side-Lying)',
+        badge: '6 / side',
+        badgeColor: 'teal',
+        defaultReps: 12,
+        repsLabel: '6x / side (12 total)',
+        phase1Label: 'Inhale Into Back',
+        phase1Sec: 4,
+        phase2Label: 'Exhale & Open Gently',
+        phase2Sec: 5,
+        cue: 'Kegel + abs, Breathe. Towel rolls under head & feet, feet flat on wall. Keep hip flexors soft.',
+        svg: 'clams'
+      },
+      {
+        id: 'bridgeMarch',
+        title: 'Single Leg Bridge / Bridge with March',
+        badge: '6x alt',
+        badgeColor: 'teal',
+        defaultReps: 6,
+        repsLabel: '6x alternating',
+        phase1Label: 'Inhale & Prepare',
+        phase1Sec: 3,
+        phase2Label: 'Exhale, March & Breathe',
+        phase2Sec: 6,
+        cue: 'Kegel + abs, Breathe. Slight posterior pelvic tilt. Feel glutes & lower abs, not back or quads.',
+        svg: 'bridgeMarch'
+      },
+      {
+        id: 'midBackRotation',
+        title: 'Mid Back Rotation',
+        badge: '6 / side',
+        badgeColor: 'teal',
+        defaultReps: 12,
+        repsLabel: '6x / side (12 total)',
+        phase1Label: 'Inhale 360° Into Ribs',
+        phase1Sec: 4,
+        phase2Label: 'Exhale & Melt Open',
+        phase2Sec: 6,
+        cue: 'Block/ball between knees. Inhale into lower ribs & low back (360°), exhale and melt open.',
+        svg: 'midBackRotation'
+      },
+      {
+        id: 'handsAndKnees',
+        title: 'Breathing on Hands & Knees',
+        badge: '6 breaths',
+        badgeColor: 'teal',
+        defaultReps: 6,
+        repsLabel: '6 breaths',
+        phase1Label: 'Inhale Into Back & Ribs',
+        phase1Sec: 4,
+        phase2Label: 'Exhale & Tuck Pelvis',
+        phase2Sec: 6,
+        cue: 'Start @ tail end. Rotate pelvis under like a wheel, abs soft to start, inhale into back/ribs.',
+        svg: 'handsAndKnees'
+      },
+      {
+        id: 'seatedPelvicTilt',
+        title: 'Seated Pelvic Tilt',
+        badge: 'NEW · 6x',
+        badgeColor: 'amber',
+        defaultReps: 6,
+        repsLabel: '6 reps',
+        phase1Label: 'Inhale · Rock Forward',
+        phase1Sec: 4,
+        phase2Label: 'Exhale · Tuck Tailbone',
+        phase2Sec: 4,
+        cue: 'Sit tall on a chair or birth ball. Gently rock pelvis forward (arch slightly) on inhale, tuck tailbone under on exhale. Keep jaw & glutes soft.',
+        svg: 'seatedPelvicTilt'
+      }
+    ];
+
+    const PACER_MODES = [
+      {
+        id: 'slowBelly',
+        title: 'Slow Belly Breathing',
+        short: 'Slow Belly',
+        desc: 'Down-training for early labor & resting between contractions.',
+        phases: [
+          { label: 'Inhale', sec: 4, cue: 'Inhale gently through your nose, letting belly & ribs soften outward.', scale: 1.25, color: 'teal' },
+          { label: 'Exhale', sec: 6, cue: 'Long, slow exhale through pursed lips. Unclench your jaw.', scale: 0.72, color: 'emerald' }
+        ],
+        customExhale: true
+      },
+      {
+        id: 'wave',
+        title: 'Wave Breathing (Active Labor)',
+        short: 'Wave Breathing',
+        desc: 'Ride stronger contractions like an ocean wave with a low sigh.',
+        phases: [
+          { label: 'Inhale', sec: 3, cue: 'Breathe in softly as the wave rises.', scale: 1.22, color: 'teal' },
+          { label: 'Exhale + Sigh', sec: 6, cue: 'Let out a low, loose "ahhh" sound as the wave crests.', scale: 0.72, color: 'amber' }
+        ],
+        customExhale: true
+      },
+      {
+        id: 'reverseKegel',
+        title: 'Pelvic Floor Drop (Reverse Kegel)',
+        short: 'Pelvic Drop',
+        desc: 'Primary hypertonic-safe release. Soften & widen downward.',
+        phases: [
+          { label: 'Soften & Widen', sec: 4, cue: 'Inhale downward—imagine sit bones gently widening apart.', scale: 1.28, color: 'teal' },
+          { label: 'Stay Relaxed', sec: 6, cue: 'Exhale smoothly while keeping your pelvic floor completely heavy & loose.', scale: 0.80, color: 'emerald' }
+        ],
+        customExhale: true
+      },
+      {
+        id: 'panting',
+        title: 'Light / Panting (Transition)',
+        short: 'Light / Panting',
+        desc: 'Quick steady rhythm for intense peaks or brief pauses in pushing.',
+        phases: [
+          { label: 'In', sec: 1, cue: 'Light, shallow breath in — keep it soft.', scale: 1.12, color: 'amber' },
+          { label: 'Out', sec: 1, cue: 'Gentle blow out, like cooling hot soup.', scale: 0.86, color: 'teal' }
+        ],
+        customExhale: false
+      }
+    ];
+
+    const STORAGE_KEY = 'laborPrepApp_v1';
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Daily auto-reset of check dots
+          if (parsed.date !== getTodayStr()) {
+            parsed.date = getTodayStr();
+            parsed.checks = {};
+          }
+          if (!parsed.frequency) parsed.frequency = 3;
+          if (typeof parsed.resetGapSec !== 'number') parsed.resetGapSec = 5;
+          if (!parsed.custom) parsed.custom = {};
+          if (typeof parsed.muted !== 'boolean') parsed.muted = false;
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        date: getTodayStr(),
+        frequency: 3,
+        resetGapSec: 5,
+        checks: {},
+        custom: {},
+        muted: false
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getExConfig(ex) {
+      const c = state.custom[ex.id] || {};
+      return {
+        reps: c.reps ?? ex.defaultReps,
+        phase1Sec: c.phase1Sec ?? ex.phase1Sec,
+        phase2Sec: c.phase2Sec ?? ex.phase2Sec
+      };
+    }
+
+    /* =========================================================================
+       WEB AUDIO API CHIME ENGINE (Soft Singing Bowl / Phase Chimes)
+       ========================================================================= */
+    let audioCtx = null;
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq = 432, duration = 0.8, volume = 0.14, delay = 0) {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function chimePhase1() { playTone(396, 0.7, 0.11, 0); } // Soft grounding G4-ish
+    function chimePhase2() { playTone(528, 0.9, 0.11, 0); } // Warm calming C5-ish
+    function chimeExerciseChange() {
+      // Gentle double-chime / singing bowl chord
+      playTone(432, 1.3, 0.14, 0);
+      playTone(648, 1.6, 0.11, 0.18);
+    }
+
+    /* =========================================================================
+       WAKE LOCK API
+       ========================================================================= */
+    let wakeLock = null;
+    async function toggleWakeLock() {
+      const btn = document.getElementById('wakeLockBtn');
+      const label = document.getElementById('wakeLockLabel');
+      if (!('wakeLock' in navigator)) {
+        showToast('Wake Lock not supported on this browser');
+        return;
+      }
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+        btn.classList.remove('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+        label.textContent = 'Screen';
+        showToast('Screen dim allowed');
+      } else {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          btn.classList.add('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+          label.textContent = 'On';
+          showToast('Screen will stay awake');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            btn.classList.remove('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+            label.textContent = 'Screen';
+          });
+        } catch (err) {
+          showToast('Could not enable Keep Screen On');
+        }
+      }
+    }
+
+    /* =========================================================================
+       TOAST HELPER
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+
+    /* =========================================================================
+       RENDER DAILY PROGRAM LIST
+       ========================================================================= */
+    function renderExerciseList() {
+      const list = document.getElementById('exerciseList');
+      list.innerHTML = '';
+
+      const freq = state.frequency;
+      const totalChecks = DEFAULT_EXERCISES.length * freq;
+      let doneChecks = 0;
+
+      const sessionLabels = ['Morning', 'Midday', 'Evening', 'Slot 4', 'Slot 5'];
+
+      DEFAULT_EXERCISES.forEach((ex, idx) => {
+        const cfg = getExConfig(ex);
+        if (!Array.isArray(state.checks[ex.id])) state.checks[ex.id] = [];
+
+        // Build check dots
+        let dotsHtml = '';
+        for (let s = 0; s < freq; s++) {
+          const checked = Boolean(state.checks[ex.id][s]);
+          if (checked) doneChecks++;
+          const label = sessionLabels[s] || `#${s + 1}`;
+          dotsHtml += `
+            <button
+              data-action="toggle-check" data-id="${ex.id}" data-slot="${s}"
+              class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-medium border transition active:scale-95
+              ${checked
+                ? 'bg-teal-400/20 border-teal-400/50 text-teal-200'
+                : 'bg-slate-900/70 border-slate-700/80 text-slate-400 hover:border-slate-500'}"
+              aria-label="Toggle ${label} for ${ex.title}"
+            >
+              <span class="w-2.5 h-2.5 rounded-full ${checked ? 'bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.7)]' : 'bg-slate-600'}"></span>
+              <span class="hidden sm:inline">${label}</span>
+            </button>`;
+        }
+
+        const badgeStyles = ex.badgeColor === 'amber'
+          ? 'bg-amber-500/15 text-amber-300 border-amber-400/25'
+          : 'bg-teal-500/15 text-teal-300 border-teal-400/25';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl bg-slate-800/75 border border-slate-700/60 p-4 sm:p-5 space-y-3.5 transition hover:border-slate-600';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl bg-slate-900/90 border border-slate-700/60 p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                ${ILLUSTRATIONS[ex.svg]}
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-400">${idx + 1}.</span>
+                  <h3 class="text-sm sm:text-base font-semibold text-slate-100 leading-snug">${ex.title}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${badgeStyles}">${ex.badge}</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">${ex.cue}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Custom Controls & Session Dots -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-700/50">
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <div class="inline-flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 rounded-xl px-2 py-1">
+                <button data-action="adj" data-id="${ex.id}" data-field="reps" data-delta="-1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">−</button>
+                <span class="px-1 text-slate-200 font-medium tabular-nums">${cfg.reps} reps</span>
+                <button data-action="adj" data-id="${ex.id}" data-field="reps" data-delta="1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">+</button>
+              </div>
+              <div class="inline-flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 rounded-xl px-2 py-1">
+                <button data-action="adj" data-id="${ex.id}" data-field="phase1Sec" data-delta="-1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">−</button>
+                <span class="px-1 text-amber-200 font-medium tabular-nums">${cfg.phase1Sec}s</span>
+                <button data-action="adj" data-id="${ex.id}" data-field="phase1Sec" data-delta="1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">+</button>
+                <span class="text-slate-600">/</span>
+                <button data-action="adj" data-id="${ex.id}" data-field="phase2Sec" data-delta="-1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">−</button>
+                <span class="px-1 text-teal-200 font-medium tabular-nums">${cfg.phase2Sec}s</span>
+                <button data-action="adj" data-id="${ex.id}" data-field="phase2Sec" data-delta="1" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-300 font-bold">+</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      // Update summary UI
+      const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+      document.getElementById('dailyProgressText').textContent = `${doneChecks} / ${totalChecks} checks complete`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('freqBadge').textContent = `Goal: ${freq}x / day`;
+      document.getElementById('todayDateBadge').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    document.getElementById('exerciseList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'toggle-check') {
+        const slot = Number(btn.dataset.slot);
+        if (!Array.isArray(state.checks[id])) state.checks[id] = [];
+        state.checks[id][slot] = !state.checks[id][slot];
+        saveState();
+        renderExerciseList();
+        if (state.checks[id][slot]) chimePhase2();
+      } else if (action === 'adj') {
+        const field = btn.dataset.field;
+        const delta = Number(btn.dataset.delta);
+        const ex = DEFAULT_EXERCISES.find(x => x.id === id);
+        if (!ex) return;
+        const cur = getExConfig(ex);
+        const nextVal = Math.max(1, cur[field] + delta);
+        if (!state.custom[id]) state.custom[id] = {};
+        state.custom[id][field] = nextVal;
+        saveState();
+        renderExerciseList();
+      }
+    });
+
+    /* =========================================================================
+       GUIDED SESSION FLOW
+       ========================================================================= */
+    let gp = {
+      active: false,
+      paused: false,
+      inTransition: false,
+      exIdx: 0,
+      rep: 1,
+      phase: 1,
+      remaining: 0,
+      timer: null
+    };
+
+    function startGuidedSession() {
+      ensureAudioCtx();
+      gp.active = true;
+      gp.paused = false;
+      gp.inTransition = false;
+      gp.exIdx = 0;
+      document.getElementById('guidedPlayer').classList.remove('hidden');
+      document.getElementById('guidedPlayer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      loadGuidedExercise(0, false);
+      startGuidedTick();
+    }
+
+    function enterTransition(nextIdx) {
+      if (nextIdx >= DEFAULT_EXERCISES.length) {
+        finishGuidedSession();
+        return;
+      }
+      if (state.resetGapSec <= 0) {
+        loadGuidedExercise(nextIdx, true);
+        return;
+      }
+      gp.inTransition = true;
+      gp.exIdx = nextIdx;
+      gp.remaining = state.resetGapSec;
+      chimeExerciseChange();
+      updateGuidedUI();
+    }
+
+    function loadGuidedExercise(idx, playSwitchChime = true) {
+      if (idx < 0) idx = 0;
+      if (idx >= DEFAULT_EXERCISES.length) {
+        finishGuidedSession();
+        return;
+      }
+      gp.inTransition = false;
+      gp.exIdx = idx;
+      gp.rep = 1;
+      gp.phase = 1;
+      const ex = DEFAULT_EXERCISES[idx];
+      const cfg = getExConfig(ex);
+      gp.remaining = cfg.phase1Sec;
+
+      if (playSwitchChime) chimeExerciseChange();
+      else chimePhase1();
+
+      updateGuidedUI();
+    }
+
+    function updateGuidedUI() {
+      const ex = DEFAULT_EXERCISES[gp.exIdx];
+      const cfg = getExConfig(ex);
+      const circle = document.getElementById('gpPhaseCircle');
+      const phaseLabel = document.getElementById('gpPhaseLabel');
+      const nextBtn = document.getElementById('gpNextBtn');
+
+      if (gp.inTransition) {
+        document.getElementById('gpStepBadge').textContent = `Transition • Up Next (${gp.exIdx + 1} of ${DEFAULT_EXERCISES.length})`;
+        document.getElementById('gpTitle').textContent = `Next up: ${ex.title}`;
+        document.getElementById('gpIllustration').innerHTML = ILLUSTRATIONS[ex.svg];
+        document.getElementById('gpCue').textContent = `Take a moment to change position and get comfortable. Next: ${ex.cue}`;
+        document.getElementById('gpCountdown').textContent = gp.remaining;
+        document.getElementById('gpRepLabel').textContent = `Resetting...`;
+        document.getElementById('gpSubStatus').textContent = 'Relax your jaw, shoulders & pelvic floor while shifting.';
+        document.getElementById('gpPauseBtn').textContent = gp.paused ? 'Resume' : 'Pause';
+        nextBtn.textContent = 'Skip Wait →';
+
+        phaseLabel.textContent = 'Get Ready';
+        phaseLabel.className = 'text-[10px] uppercase tracking-wider font-semibold text-teal-200 text-center px-2';
+        circle.className = 'w-36 h-36 rounded-full border-4 border-teal-300/80 bg-teal-500/20 flex flex-col items-center justify-center transition-all duration-500 scale-95';
+        return;
+      }
+
+      document.getElementById('gpStepBadge').textContent = `Exercise ${gp.exIdx + 1} of ${DEFAULT_EXERCISES.length}`;
+      document.getElementById('gpTitle').textContent = ex.title;
+      document.getElementById('gpIllustration').innerHTML = ILLUSTRATIONS[ex.svg];
+      document.getElementById('gpCue').textContent = ex.cue;
+      document.getElementById('gpCountdown').textContent = gp.remaining;
+      document.getElementById('gpRepLabel').textContent = `Rep ${gp.rep} / ${cfg.reps}`;
+      document.getElementById('gpSubStatus').textContent = 'Breathe steadily. Jaw & glutes soft.';
+      document.getElementById('gpPauseBtn').textContent = gp.paused ? 'Resume' : 'Pause';
+      nextBtn.textContent = 'Next →';
+
+      if (gp.phase === 1) {
+        phaseLabel.textContent = ex.phase1Label;
+        phaseLabel.className = 'text-[10px] uppercase tracking-wider font-semibold text-amber-300 text-center px-2';
+        circle.className = 'w-36 h-36 rounded-full border-4 border-amber-400/70 bg-amber-500/10 flex flex-col items-center justify-center transition-all duration-500';
+      } else {
+        phaseLabel.textContent = ex.phase2Label;
+        phaseLabel.className = 'text-[10px] uppercase tracking-wider font-semibold text-teal-300 text-center px-2';
+        circle.className = 'w-36 h-36 rounded-full border-4 border-teal-400/70 bg-teal-500/15 flex flex-col items-center justify-center transition-all duration-500';
+      }
+    }
+
+    function startGuidedTick() {
+      clearInterval(gp.timer);
+      gp.timer = setInterval(() => {
+        if (!gp.active || gp.paused) return;
+        gp.remaining--;
+        if (gp.remaining <= 0) {
+          if (gp.inTransition) {
+            loadGuidedExercise(gp.exIdx, false);
+            return;
+          }
+          const ex = DEFAULT_EXERCISES[gp.exIdx];
+          const cfg = getExConfig(ex);
+          if (gp.phase === 1) {
+            gp.phase = 2;
+            gp.remaining = cfg.phase2Sec;
+            chimePhase2();
+          } else {
+            // Completed 1 rep
+            if (gp.rep >= cfg.reps) {
+              // Mark next unchecked slot for this exercise
+              if (!Array.isArray(state.checks[ex.id])) state.checks[ex.id] = [];
+              const nextSlot = state.checks[ex.id].findIndex(v => !v);
+              if (nextSlot !== -1 && nextSlot < state.frequency) {
+                state.checks[ex.id][nextSlot] = true;
+              } else if (state.checks[ex.id].length < state.frequency) {
+                state.checks[ex.id].push(true);
+              }
+              saveState();
+              renderExerciseList();
+              enterTransition(gp.exIdx + 1);
+              return;
+            } else {
+              gp.rep++;
+              gp.phase = 1;
+              gp.remaining = cfg.phase1Sec;
+              chimePhase1();
+            }
+          }
+        }
+        updateGuidedUI();
+      }, 1000);
+    }
+
+    function finishGuidedSession() {
+      clearInterval(gp.timer);
+      gp.active = false;
+      gp.inTransition = false;
+      chimeExerciseChange();
+      document.getElementById('guidedPlayer').classList.add('hidden');
+      showToast('Guided session complete! Great job.');
+    }
+
+    function stopGuidedSession() {
+      clearInterval(gp.timer);
+      gp.active = false;
+      gp.inTransition = false;
+      document.getElementById('guidedPlayer').classList.add('hidden');
+    }
+
+    document.getElementById('startGuidedBtn').addEventListener('click', startGuidedSession);
+    document.getElementById('gpCloseBtn').addEventListener('click', stopGuidedSession);
+    document.getElementById('gpPauseBtn').addEventListener('click', () => {
+      gp.paused = !gp.paused;
+      updateGuidedUI();
+    });
+    document.getElementById('gpPrevBtn').addEventListener('click', () => loadGuidedExercise(gp.exIdx - 1, true));
+    document.getElementById('gpNextBtn').addEventListener('click', () => {
+      if (gp.inTransition) loadGuidedExercise(gp.exIdx, false);
+      else enterTransition(gp.exIdx + 1);
+    });
+    document.getElementById('gpPrevBtn').addEventListener('click', () => loadGuidedExercise(gp.exIdx - 1, true));
+    document.getElementById('gpNextBtn').addEventListener('click', () => loadGuidedExercise(gp.exIdx + 1, true));
+
+    /* =========================================================================
+       LABOR BREATHING PACER
+       ========================================================================= */
+    let pacer = {
+      modeId: 'slowBelly',
+      running: false,
+      phaseIdx: 0,
+      remaining: 4,
+      cycles: 0,
+      exhaleOverride: 6,
+      timer: null
+    };
+
+    function renderPacerModes() {
+      const grid = document.getElementById('pacerModeGrid');
+      grid.innerHTML = '';
+      PACER_MODES.forEach(m => {
+        const active = m.id === pacer.modeId;
+        const btn = document.createElement('button');
+        btn.className = `p-3 rounded-2xl text-left border transition active:scale-95 ${
+          active
+            ? 'bg-teal-500/20 border-teal-400/50 text-teal-100'
+            : 'bg-slate-800/70 border-slate-700/60 text-slate-400 hover:text-slate-200'
+        }`;
+        btn.innerHTML = `<div class="text-xs sm:text-sm font-semibold">${m.short}</div>`;
+        btn.addEventListener('click', () => {
+          pacer.modeId = m.id;
+          stopPacer();
+          pacer.exhaleOverride = m.phases[1].sec;
+          document.getElementById('pacerExhaleSlider').value = pacer.exhaleOverride;
+          document.getElementById('pacerExhaleVal').textContent = pacer.exhaleOverride;
+          renderPacerModes();
+          updatePacerStaticUI();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function updatePacerStaticUI() {
+      const mode = PACER_MODES.find(m => m.id === pacer.modeId);
+      document.getElementById('pacerTitle').textContent = mode.title;
+      document.getElementById('pacerDesc').textContent = mode.desc;
+      document.getElementById('pacerCueText').textContent = mode.phases[0].cue;
+      document.getElementById('pacerPhaseText').textContent = 'Ready';
+      document.getElementById('pacerTimerText').textContent = mode.phases[0].sec;
+      document.getElementById('pacerCustomControls').classList.toggle('hidden', !mode.customExhale);
+    }
+
+    function applyOrbPhase(phase) {
+      const orb = document.getElementById('pacerOrb');
+      const r1 = document.getElementById('pacerRingOuter');
+      const r2 = document.getElementById('pacerRingMid');
+
+      orb.style.transform = `scale(${phase.scale})`;
+      r1.style.transform = `scale(${phase.scale})`;
+      r2.style.transform = `scale(${phase.scale})`;
+
+      document.getElementById('pacerPhaseText').textContent = phase.label;
+      document.getElementById('pacerTimerText').textContent = pacer.remaining;
+      document.getElementById('pacerCueText').textContent = phase.cue;
+
+      if (phase.color === 'amber') {
+        orb.style.borderColor = 'rgba(251, 191, 36, 0.8)';
+        orb.style.backgroundColor = 'rgba(251, 191, 36, 0.16)';
+      } else if (phase.color === 'emerald') {
+        orb.style.borderColor = 'rgba(52, 211, 153, 0.75)';
+        orb.style.backgroundColor = 'rgba(52, 211, 153, 0.14)';
+      } else {
+        orb.style.borderColor = 'rgba(94, 234, 212, 0.8)';
+        orb.style.backgroundColor = 'rgba(94, 234, 212, 0.18)';
+      }
+    }
+
+    function startPacer() {
+      ensureAudioCtx();
+      const mode = PACER_MODES.find(m => m.id === pacer.modeId);
+      pacer.running = true;
+      pacer.phaseIdx = 0;
+      pacer.remaining = mode.phases[0].sec;
+      document.getElementById('pacerStartBtn').textContent = 'Stop';
+      chimePhase1();
+      applyOrbPhase(mode.phases[0]);
+
+      clearInterval(pacer.timer);
+      pacer.timer = setInterval(() => {
+        if (!pacer.running) return;
+        pacer.remaining--;
+        if (pacer.remaining <= 0) {
+          pacer.phaseIdx = (pacer.phaseIdx + 1) % mode.phases.length;
+          if (pacer.phaseIdx === 0) {
+            pacer.cycles++;
+            document.getElementById('pacerCycleCount').textContent = pacer.cycles;
+            chimePhase1();
+          } else {
+            chimePhase2();
+          }
+          const phase = mode.phases[pacer.phaseIdx];
+          pacer.remaining = (pacer.phaseIdx === 1 && mode.customExhale) ? pacer.exhaleOverride : phase.sec;
+          applyOrbPhase(phase);
+        } else {
+          document.getElementById('pacerTimerText').textContent = pacer.remaining;
+        }
+      }, 1000);
+    }
+
+    function stopPacer() {
+      pacer.running = false;
+      clearInterval(pacer.timer);
+      document.getElementById('pacerStartBtn').textContent = 'Start Breathing';
+      document.getElementById('pacerOrb').style.transform = 'scale(0.75)';
+      document.getElementById('pacerRingOuter').style.transform = 'scale(0.75)';
+      document.getElementById('pacerRingMid').style.transform = 'scale(0.75)';
+      updatePacerStaticUI();
+    }
+
+    document.getElementById('pacerStartBtn').addEventListener('click', () => {
+      if (pacer.running) stopPacer();
+      else startPacer();
+    });
+
+    document.getElementById('pacerExhaleSlider').addEventListener('input', (e) => {
+      pacer.exhaleOverride = Number(e.target.value);
+      document.getElementById('pacerExhaleVal').textContent = pacer.exhaleOverride;
+    });
+
+    /* =========================================================================
+       TABS, SETTINGS & UTILITY BUTTONS
+       ========================================================================= */
+    const tabProgram = document.getElementById('tabProgram');
+    const tabPacer = document.getElementById('tabPacer');
+    const viewProgram = document.getElementById('viewProgram');
+    const viewPacer = document.getElementById('viewPacer');
+
+    function switchTab(target) {
+      if (target === 'program') {
+        viewProgram.classList.remove('hidden');
+        viewPacer.classList.add('hidden');
+        tabProgram.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-teal-500/20 text-teal-200 border border-teal-400/30 shadow-sm';
+        tabPacer.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+        stopPacer();
+      } else {
+        viewProgram.classList.add('hidden');
+        viewPacer.classList.remove('hidden');
+        tabPacer.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-teal-500/20 text-teal-200 border border-teal-400/30 shadow-sm';
+        tabProgram.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+      }
+    }
+
+    tabProgram.addEventListener('click', () => switchTab('program'));
+    tabPacer.addEventListener('click', () => switchTab('pacer'));
+
+    // Audio Toggle
+    function updateAudioIcon() {
+      document.getElementById('audioOnIcon').classList.toggle('hidden', state.muted);
+      document.getElementById('audioOffIcon').classList.toggle('hidden', !state.muted);
+    }
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      state.muted = !state.muted;
+      saveState();
+      updateAudioIcon();
+      showToast(state.muted ? 'Chimes muted' : 'Chimes enabled');
+    });
+
+    document.getElementById('testChimeBtn').addEventListener('click', () => {
+      if (state.muted) {
+        state.muted = false;
+        saveState();
+        updateAudioIcon();
+      }
+      chimeExerciseChange();
+      showToast('Double-chime plays on exercise change');
+    });
+
+    document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('openFreqSettingsBtn').addEventListener('click', () => {
+      document.getElementById('modalFreqVal').textContent = state.frequency;
+      document.getElementById('modalResetVal').textContent = `${state.resetGapSec}s`;
+      modal.classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      renderExerciseList();
+      showToast('Program updated');
+    });
+    document.getElementById('freqMinusBtn').addEventListener('click', () => {
+      state.frequency = Math.max(1, state.frequency - 1);
+      document.getElementById('modalFreqVal').textContent = state.frequency;
+      saveState();
+    });
+    document.getElementById('freqPlusBtn').addEventListener('click', () => {
+      state.frequency = Math.min(5, state.frequency + 1);
+      document.getElementById('modalFreqVal').textContent = state.frequency;
+      saveState();
+    });
+    document.getElementById('resetMinusBtn').addEventListener('click', () => {
+      state.resetGapSec = Math.max(0, state.resetGapSec - 1);
+      document.getElementById('modalResetVal').textContent = `${state.resetGapSec}s`;
+      saveState();
+    });
+    document.getElementById('resetPlusBtn').addEventListener('click', () => {
+      state.resetGapSec = Math.min(30, state.resetGapSec + 1);
+      document.getElementById('modalResetVal').textContent = `${state.resetGapSec}s`;
+      saveState();
+    });
+    document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+      state.frequency = 3;
+      state.resetGapSec = 5;
+      state.custom = {};
+      saveState();
+      document.getElementById('modalFreqVal').textContent = 3;
+      document.getElementById('modalResetVal').textContent = '5s';
+      renderExerciseList();
+      showToast('Defaults restored');
+    });
+    document.getElementById('resetTodayBtn').addEventListener('click', () => {
+      state.checks = {};
+      saveState();
+      renderExerciseList();
+      showToast("Today's checks cleared");
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      updateAudioIcon();
+      renderExerciseList();
+      renderPacerModes();
+      updatePacerStaticUI();
+    });
+  </script>
+</body>
+</html>
